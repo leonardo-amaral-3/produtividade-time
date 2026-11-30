@@ -90,7 +90,9 @@ def main(entrada, saida):
         print("aviso: com a parte arredondada a 2 casas,", len(ruins2), "linhas passam de 0,01:", ruins2[:10], file=sys.stderr)
 
     grava("bugs.json", [{k: b[k] for k in ("repo", "card", "severidade", "semana", "dias")} for b in d["bugsLista"]])
-    grava("cards.json", [{k: c[k] for k in ("repo", "card", "peso", "pesoPrevisto", "pesoEntregue", "semana")} for c in d["cards"]])
+    # autores vai como texto separado por vírgula: a página lê lista aninhada de arquivo como texto JSON
+    grava("cards.json", [{**{k: c[k] for k in ("repo", "card", "peso", "pesoPrevisto", "pesoEntregue", "semana", "fechado", "semanaFechado")},
+                          "autores": ",".join(c.get("autores") or [])} for c in d["cards"]])
 
 
 if __name__ == "__main__":

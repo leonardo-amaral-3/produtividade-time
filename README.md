@@ -82,8 +82,9 @@ Arquivos que o `exportar.py` grava em `saida/`, cada um `{"rows": [...], "meta":
   aberta. A mediana do prazo usa só as linhas com `noPrazo` verdadeiro.
 - `bugs.json`: uma linha por bug do board cujo conserto chegou ao cliente, com a gravidade, a semana
   e os dias desde o card aberto (de qualquer data, não só depois da virada).
-- `cards.json`: uma linha por card com Peso no board, com o peso previsto e o entregue e a semana
-  da última PR ligada a ele.
+- `cards.json`: uma linha por card com Peso no board, com o peso previsto e o entregue, a semana da
+  última PR ligada a ele, a data e a semana em que foi fechado como concluído e quem fez PR nele.
+  A página conta **cards fechados**, não PRs: um card vale 1 não importa em quantas PRs saiu.
 - `partes.json`: cada PR que deu peso a uma pessoa (e cada desconto por bug), com o card, o peso do
   card e a conta da divisão ("3 de 7"); somadas por pessoa e semana, dão o peso de `pessoas.json`.
 

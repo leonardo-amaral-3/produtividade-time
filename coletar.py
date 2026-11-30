@@ -157,7 +157,7 @@ pageInfo{hasNextPage endCursor} nodes{
  peso:fieldValueByName(name:"Peso"){... on ProjectV2ItemFieldNumberValue{number} ... on ProjectV2ItemFieldSingleSelectValue{name}}
  previsto:fieldValueByName(name:"Peso previsto"){... on ProjectV2ItemFieldNumberValue{number}}
  entregue:fieldValueByName(name:"Peso entregue"){... on ProjectV2ItemFieldNumberValue{number}}
- content{... on Issue{number createdAt closedAt repository{name}}}}}}}}""" % (ORG, PROJECT)
+ content{... on Issue{number createdAt closedAt state stateReason repository{name}}}}}}}}""" % (ORG, PROJECT)
 
 
 def board(cache):
@@ -478,6 +478,8 @@ def main():
 
     # cards com Peso no board; semana = segunda (BRT) do merge da última PR que o motor do peso ligou ao card
     merge_pr = {f"{ORG}/{r}#{p['number']}".lower(): brt(p["mergedAt"]) for r, L in prs.items() for p in L}
+    autor_pr = {f"{ORG}/{r}#{p['number']}".lower(): p["author"]["login"] for r, L in prs.items() for p in L}
+    autores_card = {x["card"]: sorted({autor_pr[y["pr"]] for y in x["prs"] if y["pr"] in autor_pr}) for x in detalhe}
     prs_card = {x["card"]: [merge_pr.get(y["pr"]) for y in x["prs"]] for x in detalhe}
     cards = []
     for it in itens:
@@ -486,6 +488,7 @@ def main():
         if "number" not in c or v is None:
             continue
         chave = f"{ORG}/{c['repository']['name']}#{c['number']}".lower()
+        fechou = c.get("state") == "CLOSED" and c.get("stateReason") == "COMPLETED" and bool(c.get("closedAt"))
         datas = prs_card.get(chave)
         ult = max([t for t in datas if t], default=None) if datas else None
         cards.append(dict(repo=c["repository"]["name"], card=c["number"], peso=v,
@@ -493,7 +496,11 @@ def main():
                           pesoEntregue=(it.get("entregue") or {}).get("number"),
                           semana=segunda(ult).strftime("%Y-%m-%d") if ult else None,
                           prs=len(datas) if datas is not None else None,
-                          prsSemData=sum(1 for t in datas if not t) if datas else 0))
+                          prsSemData=sum(1 for t in datas if not t) if datas else 0,
+                          # card fechado como concluído: conta na semana (segunda BRT) em que foi fechado
+                          fechado=brt(c["closedAt"]).strftime("%Y-%m-%d") if fechou else None,
+                          semanaFechado=segunda(brt(c["closedAt"])).strftime("%Y-%m-%d") if fechou else None,
+                          autores=autores_card.get(chave, [])))
     cards.sort(key=lambda x: (x["semana"] or "9999", x["repo"], x["card"]))
 
     # partes: uma linha por lançamento de peso (PR ou desconto de bug), mesma semana do peso das pessoas
