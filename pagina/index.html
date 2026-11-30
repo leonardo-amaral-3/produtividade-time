@@ -1,0 +1,758 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .pt { display: grid; gap: var(--cds-gap-xl); font-variant-numeric: tabular-nums; }
+  .pt h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .pt h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+  .pt p { margin: 0; max-width: 68ch; }
+  .pt-head { display: grid; gap: var(--cds-gap-md); }
+  .pt-tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); }
+  .pt-tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: var(--cds-pad-sm) var(--cds-pad-md); font: inherit; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); cursor: pointer; }
+  .pt-tab.on { color: var(--color-fg); border-bottom-color: var(--pt-c0, var(--color-fg)); }
+  .pt-tab:focus-visible { outline: 2px solid var(--pt-c0, var(--color-fg)); outline-offset: 2px; }
+  .pt-view { display: grid; gap: var(--cds-gap-xl); }
+  .pt-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); }
+  .pt-pick label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .pt-lead { font-size: var(--cds-font-size-body); }
+  .pt-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .pt-tiles { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .pt-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-xs); align-content: start; min-width: 0; }
+  .pt-card .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .pt-card .val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.1; }
+  .pt-card .val small { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-left: 4px; }
+  .pt-card .cmp { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .pt-chip { display: inline-block; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; justify-self: start; color: var(--color-fg-muted); }
+  .pt-chip.bom { color: var(--color-ok); }
+  .pt-chip.ruim { color: var(--color-bad); }
+  .pt-sec { display: grid; gap: var(--cds-gap-md); min-width: 0; }
+  .pt-grid2 { display: grid; gap: var(--cds-gap-xl); grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .pt-chart { position: relative; min-height: 200px; min-width: 0; }
+  .pt-chart svg { display: block; width: 100%; overflow: visible; }
+  .pt-chart .tick text, .pt-chart .lab { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .pt-chart .domain { stroke: var(--cds-chart-axis); }
+  .pt-chart .tick line { stroke: var(--cds-chart-grid); }
+  .pt-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+  .pt-tablewrap { overflow-x: auto; }
+  .pt table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); }
+  .pt th, .pt td { text-align: right; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .pt th:first-child, .pt td:first-child { text-align: left; }
+  .pt th { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .pt tr.aberta td { color: var(--color-fg-muted); }
+  .pt .pt-regua th, .pt .pt-regua td { text-align: left; white-space: normal; vertical-align: top; }
+  .pt .pt-click tr { cursor: pointer; }
+  .pt .pt-click tr.sel td { font-weight: var(--cds-font-weight-medium); }
+  .pt td.titulo { text-align: left; white-space: normal; min-width: 16ch; }
+  .pt td.titulo small { display: block; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .pt tr.desconto td { color: var(--color-bad); }
+  .pt a { color: inherit; text-underline-offset: 2px; }
+  .pt-peso code { font-size: 0.92em; }
+  .pt details { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
+  .pt summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .pt dl { display: grid; gap: var(--cds-gap-sm); margin: var(--cds-gap-md) 0 0; }
+  .pt dt { font-weight: var(--cds-font-weight-medium); }
+  .pt dd { margin: 0; color: var(--color-fg-muted); max-width: 72ch; }
+  .pt .nota { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  @media print {
+    .pt-tabs, .pt-pick select { display: none; }
+    .pt-view + .pt-view { break-before: page; }
+  }
+</style>
+
+<div class="pt" data-read lang="pt-BR">
+  <header class="pt-head" id="topo">
+    <h1>Produtividade do time</h1>
+    <div class="pt-tabs" role="tablist" aria-label="Período do relatório">
+      <button class="pt-tab on" id="tab-semanal" role="tab" aria-selected="true" aria-controls="semanal" data-tab="semanal" type="button">Semanal</button>
+      <button class="pt-tab" id="tab-mensal" role="tab" aria-selected="false" aria-controls="mensal" data-tab="mensal" type="button">Mensal</button>
+    </div>
+  </header>
+
+  <!-- ===================== SEMANAL ===================== -->
+  <section class="pt-view" id="semanal" role="tabpanel" aria-labelledby="tab-semanal">
+    <div class="pt-pick">
+      <label for="sel-semana">Semana</label>
+      <select class="dash-select" id="sel-semana" data-draw="selSemana" aria-label="Semana" data-source="semanas"></select>
+    </div>
+    <p class="pt-lead">Na semana de <b data-draw="semRotulo" data-source="semanaSel" data-field="semana" data-row="0">—</b>, o time pôs <b data-draw="v" data-src="semanaSel" data-fmt="0" data-source="semanaSel" data-field="entregas" data-row="0">—</b> entregas em produção, com Peso <b data-draw="v" data-src="semanaSel" data-fmt="1" data-source="semanaSel" data-field="peso" data-row="0">—</b>.</p>
+
+    <div class="pt-tiles" id="sem-indicadores">
+      <div class="pt-card" id="sem-entregas">
+        <span class="lbl">Entregas em produção</span>
+        <span class="val" data-draw="v" data-src="semanaSel" data-fmt="0" data-source="semanaSel" data-field="entregas" data-row="0">—</span>
+        <span class="cmp">semana anterior: <span data-draw="v" data-src="semanaSel" data-fmt="0" data-source="semanaSel" data-field="entregasAnt" data-row="0">—</span></span>
+        <span class="pt-chip" data-draw="chip" data-src="semanaSel" data-melhor="maior" data-source="semanaSel" data-field="varEntregas" data-row="0">—</span>
+      </div>
+      <div class="pt-card" id="sem-peso">
+        <span class="lbl">Peso entregue</span>
+        <span class="val" data-draw="v" data-src="semanaSel" data-fmt="1" data-source="semanaSel" data-field="peso" data-row="0">—</span>
+        <span class="cmp">semana anterior: <span data-draw="v" data-src="semanaSel" data-fmt="1" data-source="semanaSel" data-field="pesoAnt" data-row="0">—</span></span>
+        <span class="pt-chip" data-draw="chip" data-src="semanaSel" data-melhor="maior" data-source="semanaSel" data-field="varPeso" data-row="0">—</span>
+      </div>
+      <div class="pt-card" id="sem-prazo">
+        <span class="lbl">Dias da PR aberta até a produção (mediana)</span>
+        <span class="val"><span data-draw="v" data-src="semanaSel" data-fmt="1" data-source="semanaSel" data-field="prazo" data-row="0">—</span><small>dias</small></span>
+        <span class="cmp">semana anterior: <span data-draw="v" data-src="semanaSel" data-fmt="1" data-source="semanaSel" data-field="prazoAnt" data-row="0">—</span></span>
+        <span class="pt-chip" data-draw="chip" data-src="semanaSel" data-melhor="menor" data-source="semanaSel" data-field="varPrazo" data-row="0">—</span>
+      </div>
+      <div class="pt-card" id="sem-hotfix">
+        <span class="lbl">Correções urgentes na main</span>
+        <span class="val" data-draw="v" data-src="semanaSel" data-fmt="0" data-source="semanaSel" data-field="hotfix" data-row="0">—</span>
+        <span class="cmp">semana anterior: <span data-draw="v" data-src="semanaSel" data-fmt="0" data-source="semanaSel" data-field="hotfixAnt" data-row="0">—</span></span>
+      </div>
+      <div class="pt-card" id="sem-fila">
+        <span class="lbl">Esperando release no fim da semana</span>
+        <span class="val" data-draw="v" data-src="semanaSel" data-fmt="0" data-source="semanaSel" data-field="filaFim" data-row="0">—</span>
+        <span class="cmp">no começo: <span data-draw="v" data-src="semanaSel" data-fmt="0" data-source="semanaSel" data-field="filaInicio" data-row="0">—</span></span>
+      </div>
+      <div class="pt-card" id="sem-ia">
+        <span class="lbl">Commits feitos com o Claude</span>
+        <span class="val"><span data-draw="v" data-src="semanaSel" data-fmt="1" data-source="semanaSel" data-field="ia" data-row="0">—</span><small>%</small></span>
+        <span class="cmp">semana anterior: <span data-draw="v" data-src="semanaSel" data-fmt="1" data-source="semanaSel" data-field="iaAnt" data-row="0">—</span>%</span>
+      </div>
+    </div>
+
+    <div class="pt-grid2">
+      <section class="pt-sec" id="sem-graf-entregas">
+        <h2>Entregas nas últimas 12 semanas</h2>
+        <div class="pt-chart" data-draw="semGrafico" data-campo="entregas" data-source="semanas"></div>
+      </section>
+      <section class="pt-sec" id="sem-graf-peso">
+        <h2>Peso nas últimas 12 semanas</h2>
+        <div class="pt-chart" data-draw="semGrafico" data-campo="peso" data-source="semanas"></div>
+      </section>
+    </div>
+
+    <div class="pt-grid2">
+      <section class="pt-sec" id="sem-pessoas">
+        <h2>Por pessoa na semana</h2>
+        <div class="pt-tablewrap">
+          <table class="pt-click" data-source="semanaPessoas" data-row-key="login">
+            <thead><tr><th data-field="login">Pessoa</th><th data-field="entregas">Entregas</th><th data-field="peso">Peso</th></tr></thead>
+            <tbody data-draw="tabPessoas" data-src="semanaPessoas"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="pt-sec" id="sem-bugs">
+        <h2>Bugs corrigidos na semana</h2>
+        <div class="pt-tiles">
+          <div class="pt-card"><span class="lbl">Chegaram à produção</span><span class="val" data-draw="v" data-src="semanaSel" data-fmt="0" data-source="semanaSel" data-field="bugs" data-row="0">—</span></div>
+          <div class="pt-card"><span class="lbl">Dias do bug aberto à correção (mediana)</span><span class="val"><span data-draw="v" data-src="semanaSel" data-fmt="1" data-source="semanaSel" data-field="bugsDias" data-row="0">—</span><small>dias</small></span></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="pt-sec" id="sem-detalhe">
+      <h2>O que deu Peso a cada pessoa na semana</h2>
+      <div class="pt-pick">
+        <label for="sel-pessoa-sem">Pessoa</label>
+        <select class="dash-select" id="sel-pessoa-sem" data-draw="selPessoa" data-src="semanaPessoas" aria-label="Pessoa" data-source="semanaPessoas"></select>
+      </div>
+      <div class="pt-tablewrap">
+        <table data-source="semanaPartes" data-row-key="chave">
+          <thead><tr><th data-field="card">Card</th><th data-field="pr">PR</th><th data-field="pesoCard">Peso do card</th><th data-field="parte">Parte da pessoa</th><th data-field="base">Como foi dividido</th></tr></thead>
+          <tbody data-draw="tabPartes" data-src="semanaPartes"></tbody>
+        </table>
+      </div>
+      <p class="nota">Cada linha é uma PR da pessoa mergeada na semana. Linha de desconto é um bug em código entregue há menos de 30 dias, descontado de quem escreveu a linha. Clique numa pessoa na tabela acima para trocar.</p>
+    </section>
+  </section>
+
+  <!-- ===================== MENSAL ===================== -->
+  <section class="pt-view" id="mensal" role="tabpanel" aria-labelledby="tab-mensal" hidden>
+    <div class="pt-pick">
+      <label for="sel-mes">Mês</label>
+      <select class="dash-select" id="sel-mes" data-draw="selMes" aria-label="Mês" data-source="semanas"></select>
+    </div>
+    <p class="pt-lead">Em <b data-draw="mesRotulo" data-source="mesSel" data-field="mes" data-row="0">—</b>, o time pôs <b data-draw="v" data-src="mesSel" data-fmt="0" data-source="mesSel" data-field="entregas" data-row="0">—</b> entregas em produção, com Peso <b data-draw="v" data-src="mesSel" data-fmt="1" data-source="mesSel" data-field="peso" data-row="0">—</b>, em <b data-draw="v" data-src="mesSel" data-fmt="0" data-source="mesSel" data-field="semanas" data-row="0">—</b> semanas.</p>
+
+    <div class="pt-tiles" id="mes-indicadores">
+      <div class="pt-card" id="mes-entregas">
+        <span class="lbl">Entregas em produção</span>
+        <span class="val" data-draw="v" data-src="mesSel" data-fmt="0" data-source="mesSel" data-field="entregas" data-row="0">—</span>
+        <span class="cmp">mês anterior: <span data-draw="v" data-src="mesSel" data-fmt="0" data-source="mesSel" data-field="entregasAnt" data-row="0">—</span></span>
+        <span class="pt-chip" data-draw="chip" data-src="mesSel" data-melhor="maior" data-source="mesSel" data-field="varEntregas" data-row="0">—</span>
+      </div>
+      <div class="pt-card" id="mes-peso">
+        <span class="lbl">Peso entregue</span>
+        <span class="val" data-draw="v" data-src="mesSel" data-fmt="1" data-source="mesSel" data-field="peso" data-row="0">—</span>
+        <span class="cmp">mês anterior: <span data-draw="v" data-src="mesSel" data-fmt="1" data-source="mesSel" data-field="pesoAnt" data-row="0">—</span></span>
+        <span class="pt-chip" data-draw="chip" data-src="mesSel" data-melhor="maior" data-source="mesSel" data-field="varPeso" data-row="0">—</span>
+      </div>
+      <div class="pt-card" id="mes-prazo">
+        <span class="lbl">Dias da PR aberta até a produção (mediana)</span>
+        <span class="val"><span data-draw="v" data-src="mesSel" data-fmt="1" data-source="mesSel" data-field="prazo" data-row="0">—</span><small>dias</small></span>
+        <span class="cmp">mês anterior: <span data-draw="v" data-src="mesSel" data-fmt="1" data-source="mesSel" data-field="prazoAnt" data-row="0">—</span></span>
+        <span class="pt-chip" data-draw="chip" data-src="mesSel" data-melhor="menor" data-source="mesSel" data-field="varPrazo" data-row="0">—</span>
+      </div>
+      <div class="pt-card" id="mes-hotfix">
+        <span class="lbl">Correções urgentes a cada 100 entregas</span>
+        <span class="val" data-draw="v" data-src="mesSel" data-fmt="1" data-source="mesSel" data-field="hotfixPor100" data-row="0">—</span>
+        <span class="cmp">mês anterior: <span data-draw="v" data-src="mesSel" data-fmt="1" data-source="mesSel" data-field="hotfixPor100Ant" data-row="0">—</span></span>
+        <span class="pt-chip" data-draw="chip" data-src="mesSel" data-melhor="menor" data-source="mesSel" data-field="varHotfix" data-row="0">—</span>
+      </div>
+      <div class="pt-card" id="mes-ia">
+        <span class="lbl">Commits feitos com o Claude</span>
+        <span class="val"><span data-draw="v" data-src="mesSel" data-fmt="1" data-source="mesSel" data-field="ia" data-row="0">—</span><small>%</small></span>
+        <span class="cmp">mês anterior: <span data-draw="v" data-src="mesSel" data-fmt="1" data-source="mesSel" data-field="iaAnt" data-row="0">—</span>%</span>
+      </div>
+    </div>
+
+    <section class="pt-sec" id="mes-semanas">
+      <h2>Semanas do mês</h2>
+      <div class="pt-tablewrap">
+        <table data-source="mesSemanas" data-row-key="semana">
+          <thead><tr>
+            <th data-field="semana">Semana de</th>
+            <th data-field="entregas">Entregas</th>
+            <th data-field="peso">Peso</th>
+            <th data-field="prazo">Dias até produção</th>
+            <th data-field="hotfix">Correções urgentes</th>
+            <th data-field="releases">Releases</th>
+            <th data-field="bugs">Bugs corrigidos</th>
+            <th data-field="ia">% Claude</th>
+          </tr></thead>
+          <tbody data-draw="tabSemanasMes"></tbody>
+        </table>
+      </div>
+      <p class="nota">Cada semana vai de segunda a domingo e pertence ao mês da sua segunda-feira. Semana ainda aberta aparece mais clara.</p>
+    </section>
+
+    <div class="pt-grid2">
+      <section class="pt-sec" id="mes-pessoas">
+        <h2>Por pessoa no mês</h2>
+        <div class="pt-tablewrap">
+          <table class="pt-click" data-source="mesPessoas" data-row-key="login">
+            <thead><tr><th data-field="login">Pessoa</th><th data-field="entregas">Entregas</th><th data-field="peso">Peso</th><th data-field="pesoPorSemana">Peso/semana</th></tr></thead>
+            <tbody data-draw="tabPessoas" data-src="mesPessoas"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="pt-sec" id="mes-cards">
+        <h2>Cards entregues no mês, por Peso</h2>
+        <div class="pt-chart" data-draw="barCards" data-source="mesCards"></div>
+        <p class="nota">Peso 1 é mudança pequena numa parte só do sistema; 8 mexe em várias partes, em regra de negócio, no banco e em área sensível.</p>
+      </section>
+    </div>
+
+    <div class="pt-grid2">
+      <section class="pt-sec" id="mes-graf">
+        <h2>Entregas e Peso mês a mês</h2>
+        <div class="pt-chart" data-draw="mesGrafico" data-source="meses"></div>
+      </section>
+      <section class="pt-sec" id="mes-bugs">
+        <h2>Bugs corrigidos no mês</h2>
+        <div class="pt-tiles">
+          <div class="pt-card"><span class="lbl">Chegaram à produção</span><span class="val" data-draw="v" data-src="mesSel" data-fmt="0" data-source="mesSel" data-field="bugs" data-row="0">—</span></div>
+          <div class="pt-card"><span class="lbl">S1: dias até a correção (mediana)</span><span class="val"><span data-draw="v" data-src="mesSel" data-fmt="1" data-source="mesSel" data-field="bugsS1" data-row="0">—</span><small>dias</small></span></div>
+          <div class="pt-card"><span class="lbl">S2: dias até a correção (mediana)</span><span class="val"><span data-draw="v" data-src="mesSel" data-fmt="1" data-source="mesSel" data-field="bugsS2" data-row="0">—</span><small>dias</small></span></div>
+          <div class="pt-card"><span class="lbl">S3: dias até a correção (mediana)</span><span class="val"><span data-draw="v" data-src="mesSel" data-fmt="1" data-source="mesSel" data-field="bugsS3" data-row="0">—</span><small>dias</small></span></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="pt-sec" id="mes-detalhe">
+      <h2>O que deu Peso a cada pessoa no mês</h2>
+      <div class="pt-pick">
+        <label for="sel-pessoa-mes">Pessoa</label>
+        <select class="dash-select" id="sel-pessoa-mes" data-draw="selPessoa" data-src="mesPessoas" aria-label="Pessoa" data-source="mesPessoas"></select>
+      </div>
+      <div class="pt-tablewrap">
+        <table data-source="mesPartes" data-row-key="chave">
+          <thead><tr><th data-field="card">Card</th><th data-field="pr">PR</th><th data-field="pesoCard">Peso do card</th><th data-field="parte">Parte da pessoa</th><th data-field="base">Como foi dividido</th></tr></thead>
+          <tbody data-draw="tabPartes" data-src="mesPartes"></tbody>
+        </table>
+      </div>
+      <p class="nota">Cada linha é uma PR da pessoa mergeada nas semanas do mês. Linha de desconto é um bug em código entregue há menos de 30 dias, descontado de quem escreveu a linha. Clique numa pessoa na tabela acima para trocar.</p>
+    </section>
+  </section>
+
+  <!-- ===================== COMO O PESO É MEDIDO ===================== -->
+  <section class="pt-sec pt-peso" id="como-peso">
+    <h2>Como o Peso é medido</h2>
+    <p>Ninguém digita o Peso. Um script olha <b>quais arquivos o card mexeu</b>, nas PRs mergeadas que citam o card, e responde quatro perguntas. Testes, documentação e arquivos de configuração (como <code>package.json</code>) ficam fora.</p>
+    <div class="pt-tablewrap">
+      <table class="pt-regua">
+        <thead><tr><th>Pergunta</th><th>0 ponto</th><th>1 ponto</th><th>2 pontos</th></tr></thead>
+        <tbody>
+          <tr><td>Quantas partes do sistema?</td><td>uma só (só tela, ou só api)</td><td>duas</td><td>três ou mais, ou mais de um repositório</td></tr>
+          <tr><td>Mexe em regra de negócio (crítica, consistência, SIGTAP, glosa)?</td><td>não</td><td>altera arquivo de regra</td><td>cria arquivo de regra novo</td></tr>
+          <tr><td>Mexe no banco?</td><td>não</td><td>schema ou consulta</td><td>migration ou correção de dado</td></tr>
+          <tr><td>Mexe em área sensível (lib de críticas, robôs, processamento, remessa, lote)?</td><td>não</td><td>sim</td><td>sim, e também tem migration</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A soma dos pontos, de 0 a 8, vira o Peso: 0 ou 1 → <b>1</b> · 2 → <b>2</b> · 3 ou 4 → <b>3</b> · 5 ou 6 → <b>5</b> · 7 ou 8 → <b>8</b>.</p>
+    <p>Por exemplo, um card que mexe na tela e na api (1 ponto) e altera um arquivo de crítica (1 ponto) soma 2 e fica com Peso 2. Se trouxer também uma migration (2 pontos no banco e 2 em área sensível), soma 6 e fica com Peso 5.</p>
+    <dl>
+      <dt>Peso previsto</dt>
+      <dd>A mesma conta, feita sobre a lista de arquivos que a spec aprovada prometia. Fica fixo na aprovação da spec; edições depois não mudam o número.</dd>
+      <dt>Peso entregue</dt>
+      <dd>A conta feita sobre os arquivos que as PRs do card mudaram de fato.</dd>
+      <dt>Peso (o oficial)</dt>
+      <dd>O menor dos dois. Entregar mais do que a spec previa não aumenta o Peso; entregar menos reduz.</dd>
+      <dt>Parte de cada pessoa</dt>
+      <dd>O Peso do card é repartido entre as PRs dele, na proporção de quanto cada PR mexeu pela mesma conta. Cada parte vai para o autor da PR, na semana do merge. A coluna "Como foi dividido" mostra essa proporção.</dd>
+      <dt>Desconto por bug</dt>
+      <dd>Bug em código entregue há menos de 30 dias desconta de quem escreveu as linhas corrigidas, na semana do conserto.</dd>
+    </dl>
+    <p class="nota">O que cada pasta e cada nome de arquivo significam (o que é tela, regra de negócio, área sensível) está nas regras da ICSF, calibradas em 13/11 com 15 cards sorteados. Código do cálculo: <a href="https://github.com/leonardo-amaral-3/claude-brain/tree/dev/peso" target="_blank" rel="noopener">claude-brain/peso</a>. Regras da ICSF e scripts deste relatório: <a href="https://github.com/leonardo-amaral-3/produtividade-time" target="_blank" rel="noopener">produtividade-time</a>.</p>
+  </section>
+
+  <details id="como-conta">
+    <summary>Como cada número é contado</summary>
+    <dl>
+      <dt>Entrega</dt>
+      <dd>Uma PR que chegou à produção. Nos repos com dev, é a PR mergeada na dev, contada na semana do primeiro release para a main depois dela. Nos repos sem dev, toda PR mergeada na main. PRs de robô ficam fora.</dd>
+      <dt>Dias até a produção</dt>
+      <dd>Da abertura da PR até o release que a levou à produção. A mediana é o valor do meio: metade das entregas levou menos que isso.</dd>
+      <dt>Correção urgente</dt>
+      <dd>PR que entra direto na main com fix, hotfix, revert ou redeploy no nome.</dd>
+      <dt>Esperando release</dt>
+      <dd>Mudanças já mergeadas na dev que ainda não foram para a produção, contadas na segunda-feira às 0h.</dd>
+      <dt>Peso</dt>
+      <dd>Calculado pelos arquivos que o card mexeu, de 1 a 8: quantas partes do sistema, regra de negócio, banco e área sensível. O oficial é o menor entre o que a spec previa e o que foi entregue. O de cada pessoa é a parte do Peso das PRs que ela fez, na semana do merge.</dd>
+      <dt>Bug corrigido</dt>
+      <dd>Card de Tipo Bug do board, contado na semana em que a última PR da correção chegou à produção.</dd>
+      <dt>Semana e mês</dt>
+      <dd>Semana de segunda a domingo, no horário de Brasília. O mês soma as semanas cuja segunda-feira cai nele, por isso um mês tem 4 ou 5 semanas.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+  // Cálculos do período escolhido. A semana e o mês vêm dos filtros "semana" e "mes" (vazio = o mais recente).
+  dash.calc('semanaSel', {
+    title: 'Semana escolhida',
+    description: 'Números da semana escolhida e da anterior, com a variação.',
+    inputs: ['semanas', 'entregas', 'bugs'],
+    fn: (semanas, entregas, bugs) => {
+      const ord = [...semanas].sort((a, b) => (a.semana < b.semana ? -1 : 1));
+      const fechadas = ord.filter((s) => !s.parcial);
+      const pedida = dash.params().semana;
+      let i = ord.findIndex((s) => s.semana === pedida);
+      if (i < 0) i = ord.indexOf(fechadas[fechadas.length - 1]);
+      if (i < 0) return [];
+      const s = ord[i], a = ord[i - 1] || null, prox = ord[i + 1] || null;
+      const mediana = (v) => { if (!v.length) return null; const o = [...v].sort((x, y) => x - y), m = o.length >> 1; return Math.round((o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2) * 10) / 10; };
+      const prazo = (w) => (w ? mediana(entregas.filter((e) => e.semana === w.semana && e.noPrazo && e.diasAteProducao != null).map((e) => +e.diasAteProducao)) : null);
+      const ia = (w) => (w && w.commits ? Math.round((w.commitsClaude / w.commits) * 1000) / 10 : null);
+      const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
+      const varPct = (x, y) => (x == null || y == null || y === 0 ? null : Math.round(((x - y) / y) * 100));
+      const bs = bugs.filter((b) => b.semana === s.semana);
+      const row = {
+        semana: s.semana, parcial: !!s.parcial,
+        entregas: s.entregas, entregasAnt: a ? a.entregas : null,
+        peso: r1(s.peso), pesoAnt: a ? r1(a.peso) : null,
+        prazo: prazo(s), prazoAnt: prazo(a),
+        hotfix: s.hotfix, hotfixAnt: a ? a.hotfix : null,
+        filaInicio: s.fila, filaFim: prox ? prox.fila : null,
+        ia: ia(s), iaAnt: ia(a),
+        bugs: bs.length, bugsDias: mediana(bs.filter((b) => b.dias != null).map((b) => +b.dias)),
+      };
+      row.varEntregas = varPct(row.entregas, row.entregasAnt);
+      row.varPeso = varPct(row.peso, row.pesoAnt);
+      row.varPrazo = varPct(row.prazo, row.prazoAnt);
+      return [row];
+    },
+  });
+
+  dash.calc('semanaPessoas', {
+    title: 'Por pessoa na semana escolhida',
+    description: 'Entregas e Peso de cada pessoa na semana escolhida.',
+    inputs: ['pessoas', 'semanas'],
+    fn: (pessoas, semanas) => {
+      const ord = [...semanas].sort((a, b) => (a.semana < b.semana ? -1 : 1));
+      const fechadas = ord.filter((s) => !s.parcial);
+      const pedida = dash.params().semana;
+      const sem = ord.some((s) => s.semana === pedida) ? pedida : (fechadas[fechadas.length - 1] || {}).semana;
+      return pessoas
+        .filter((p) => p.semana === sem && ((p.entregas || 0) > 0 || (p.peso || 0) > 0))
+        .map((p) => ({ login: p.login, entregas: p.entregas || 0, peso: Math.round((p.peso || 0) * 10) / 10 }))
+        .sort((a, b) => b.peso - a.peso || b.entregas - a.entregas);
+    },
+  });
+
+  dash.calc('mesSel', {
+    title: 'Mês escolhido',
+    description: 'Soma das semanas do mês escolhido e do anterior, com a variação. Uma semana é do mês da sua segunda-feira.',
+    inputs: ['semanas', 'entregas', 'bugs'],
+    fn: (semanas, entregas, bugs) => {
+      const meses = [...new Set(semanas.map((s) => s.semana.slice(0, 7)))].sort();
+      const pedido = dash.params().mes;
+      const mes = meses.includes(pedido) ? pedido : meses[meses.length - 1];
+      if (!mes) return [];
+      const ant = meses[meses.indexOf(mes) - 1] || null;
+      const mediana = (v) => { if (!v.length) return null; const o = [...v].sort((x, y) => x - y), m = o.length >> 1; return Math.round((o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2) * 10) / 10; };
+      const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
+      const varPct = (x, y) => (x == null || y == null || y === 0 ? null : Math.round(((x - y) / y) * 100));
+      const resumo = (m) => {
+        if (!m) return null;
+        const ws = semanas.filter((s) => s.semana.slice(0, 7) === m);
+        const set = new Set(ws.map((s) => s.semana));
+        const soma = (f) => ws.reduce((t, s) => t + (+s[f] || 0), 0);
+        const ent = soma('entregas'), hf = soma('hotfix'), cm = soma('commits'), cc = soma('commitsClaude');
+        const bs = bugs.filter((b) => set.has(b.semana));
+        const sev = (k) => mediana(bs.filter((b) => b.severidade === k && b.dias != null).map((b) => +b.dias));
+        return {
+          semanas: ws.length, parcial: ws.some((s) => s.parcial), entregas: ent, peso: r1(soma('peso')),
+          prazo: mediana(entregas.filter((e) => set.has(e.semana) && e.noPrazo && e.diasAteProducao != null).map((e) => +e.diasAteProducao)),
+          hotfix: hf, hotfixPor100: ent ? r1((hf / ent) * 100) : null, ia: cm ? r1((cc / cm) * 100) : null,
+          bugs: bs.length, bugsS1: sev('S1'), bugsS2: sev('S2'), bugsS3: sev('S3'),
+        };
+      };
+      const x = resumo(mes), y = resumo(ant);
+      return [{
+        mes, parcial: x.parcial, semanas: x.semanas, entregas: x.entregas, entregasAnt: y ? y.entregas : null,
+        peso: x.peso, pesoAnt: y ? y.peso : null, prazo: x.prazo, prazoAnt: y ? y.prazo : null,
+        hotfix: x.hotfix, hotfixPor100: x.hotfixPor100, hotfixPor100Ant: y ? y.hotfixPor100 : null,
+        ia: x.ia, iaAnt: y ? y.ia : null, bugs: x.bugs, bugsS1: x.bugsS1, bugsS2: x.bugsS2, bugsS3: x.bugsS3,
+        varEntregas: varPct(x.entregas, y && y.entregas), varPeso: varPct(x.peso, y && y.peso),
+        varPrazo: varPct(x.prazo, y && y.prazo), varHotfix: varPct(x.hotfixPor100, y && y.hotfixPor100),
+      }];
+    },
+  });
+
+  dash.calc('mesSemanas', {
+    title: 'Semanas do mês escolhido',
+    description: 'Uma linha por semana do mês escolhido.',
+    inputs: ['semanas', 'entregas', 'bugs'],
+    fn: (semanas, entregas, bugs) => {
+      const meses = [...new Set(semanas.map((s) => s.semana.slice(0, 7)))].sort();
+      const pedido = dash.params().mes;
+      const mes = meses.includes(pedido) ? pedido : meses[meses.length - 1];
+      const mediana = (v) => { if (!v.length) return null; const o = [...v].sort((x, y) => x - y), m = o.length >> 1; return Math.round((o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2) * 10) / 10; };
+      return semanas
+        .filter((s) => s.semana.slice(0, 7) === mes)
+        .sort((a, b) => (a.semana < b.semana ? -1 : 1))
+        .map((s) => ({
+          semana: s.semana, parcial: !!s.parcial, entregas: s.entregas, peso: s.peso == null ? null : Math.round(s.peso * 10) / 10,
+          prazo: mediana(entregas.filter((e) => e.semana === s.semana && e.noPrazo && e.diasAteProducao != null).map((e) => +e.diasAteProducao)),
+          hotfix: s.hotfix, releases: s.releases, bugs: bugs.filter((b) => b.semana === s.semana).length,
+          ia: s.commits ? Math.round((s.commitsClaude / s.commits) * 1000) / 10 : null,
+        }));
+    },
+  });
+
+  dash.calc('mesPessoas', {
+    title: 'Por pessoa no mês escolhido',
+    description: 'Entregas e Peso de cada pessoa somados nas semanas do mês escolhido.',
+    inputs: ['pessoas', 'semanas'],
+    fn: (pessoas, semanas) => {
+      const meses = [...new Set(semanas.map((s) => s.semana.slice(0, 7)))].sort();
+      const pedido = dash.params().mes;
+      const mes = meses.includes(pedido) ? pedido : meses[meses.length - 1];
+      const n = semanas.filter((s) => s.semana.slice(0, 7) === mes).length || 1;
+      const por = new Map();
+      for (const p of pessoas) {
+        if (p.semana.slice(0, 7) !== mes) continue;
+        if (!por.has(p.login)) por.set(p.login, { login: p.login, entregas: 0, peso: 0 });
+        const t = por.get(p.login); t.entregas += p.entregas || 0; t.peso += p.peso || 0;
+      }
+      return [...por.values()]
+        .filter((t) => t.entregas > 0 || t.peso > 0)
+        .map((t) => ({ login: t.login, entregas: t.entregas, peso: Math.round(t.peso * 10) / 10, pesoPorSemana: Math.round((t.peso / n) * 10) / 10 }))
+        .sort((a, b) => b.peso - a.peso || b.entregas - a.entregas);
+    },
+  });
+
+  dash.calc('mesCards', {
+    title: 'Cards entregues no mês por Peso',
+    description: 'Quantos cards tiveram a última PR mergeada nas semanas do mês escolhido, por Peso.',
+    inputs: ['cards', 'semanas'],
+    fn: (cards, semanas) => {
+      const meses = [...new Set(semanas.map((s) => s.semana.slice(0, 7)))].sort();
+      const pedido = dash.params().mes;
+      const mes = meses.includes(pedido) ? pedido : meses[meses.length - 1];
+      return ['1', '2', '3', '5', '8'].map((p) => ({ peso: p, cards: cards.filter((c) => String(c.peso) === p && c.semana && c.semana.slice(0, 7) === mes).length }));
+    },
+  });
+
+  dash.calc('semanaPartes', {
+    title: 'PRs que deram Peso à pessoa na semana',
+    description: 'Cada PR da pessoa escolhida mergeada na semana escolhida, com o card, o Peso do card e a parte que coube a ela.',
+    inputs: ['partes', 'pessoas', 'semanas'],
+    fn: (partes, pessoas, semanas) => {
+      const ord = [...semanas].sort((a, b) => (a.semana < b.semana ? -1 : 1));
+      const fechadas = ord.filter((s) => !s.parcial);
+      const p = dash.params();
+      const sem = ord.some((s) => s.semana === p.semana) ? p.semana : (fechadas[fechadas.length - 1] || {}).semana;
+      const daSemana = pessoas.filter((x) => x.semana === sem && (x.peso || 0) !== 0).sort((a, b) => (b.peso || 0) - (a.peso || 0));
+      const quem = daSemana.some((x) => x.login === p.pessoa) ? p.pessoa : (daSemana[0] || {}).login;
+      return partes
+        .filter((r) => r.semana === sem && r.login === quem)
+        .map((r) => ({ chave: `${r.repo}#${r.pr}:${r.tipo}:${r.card}`, login: r.login, tipo: r.tipo, card: r.card, cardUrl: r.cardUrl, cardTitulo: r.cardTitulo, pr: `${r.repo}#${r.pr}`, prUrl: r.prUrl, prTitulo: r.prTitulo, pesoCard: r.pesoCard, parte: r.parte, base: r.base }))
+        .sort((a, b) => b.parte - a.parte);
+    },
+  });
+
+  dash.calc('mesPartes', {
+    title: 'PRs que deram Peso à pessoa no mês',
+    description: 'Cada PR da pessoa escolhida mergeada nas semanas do mês escolhido, com o card, o Peso do card e a parte que coube a ela.',
+    inputs: ['partes', 'pessoas', 'semanas'],
+    fn: (partes, pessoas, semanas) => {
+      const meses = [...new Set(semanas.map((s) => s.semana.slice(0, 7)))].sort();
+      const p = dash.params();
+      const mes = meses.includes(p.mes) ? p.mes : meses[meses.length - 1];
+      const tot = new Map();
+      for (const x of pessoas) if (x.semana.slice(0, 7) === mes) tot.set(x.login, (tot.get(x.login) || 0) + (x.peso || 0));
+      const ordem = [...tot.entries()].filter(([, v]) => v !== 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+      const quem = ordem.includes(p.pessoa) ? p.pessoa : ordem[0];
+      return partes
+        .filter((r) => r.semana.slice(0, 7) === mes && r.login === quem)
+        .map((r) => ({ chave: `${r.repo}#${r.pr}:${r.tipo}:${r.card}`, login: r.login, tipo: r.tipo, card: r.card, cardUrl: r.cardUrl, cardTitulo: r.cardTitulo, pr: `${r.repo}#${r.pr}`, prUrl: r.prUrl, prTitulo: r.prTitulo, pesoCard: r.pesoCard, parte: r.parte, base: r.base }))
+        .sort((a, b) => b.parte - a.parte);
+    },
+  });
+
+  dash.calc('meses', {
+    title: 'Entregas e Peso por mês',
+    description: 'Soma das semanas de cada mês.',
+    inputs: ['semanas'],
+    fn: (semanas) => {
+      const por = new Map();
+      for (const s of semanas) {
+        const m = s.semana.slice(0, 7);
+        if (!por.has(m)) por.set(m, { mes: m, entregas: 0, peso: 0, parcial: false });
+        const t = por.get(m); t.entregas += s.entregas || 0; t.peso += s.peso || 0; t.parcial = t.parcial || !!s.parcial;
+      }
+      return [...por.values()].sort((a, b) => (a.mes < b.mes ? -1 : 1)).map((t) => ({ ...t, peso: Math.round(t.peso * 10) / 10 }));
+    },
+  });
+</script>
+
+<script>
+  // Formatação, nomes de mês e o desenhador de barras compartilhado.
+  const br = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['R$', ''] });
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  window.ptFmt = {
+    n0: br.format(',.0f'),
+    n1: (v) => br.format(',.1f')(v).replace(/,0$/, ''),
+    dia: (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}`,
+    mes: (m) => `${MESES[+m.slice(5, 7) - 1]} de ${m.slice(0, 4)}`,
+    mesCurto: (m) => `${MESES[+m.slice(5, 7) - 1].slice(0, 3)}/${m.slice(2, 4)}`,
+  };
+
+  window.ptBars = function (el, rows, o) {
+    el.replaceChildren();
+    const w = Math.max(el.clientWidth, 260), h = o.height || 200;
+    const m = { top: 16, right: 8, bottom: 26, left: 40 };
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('height', h).attr('role', 'img').attr('aria-label', o.aria);
+    const x = d3.scaleBand().domain(rows.map(o.x)).range([m.left, w - m.right]).padding(0.2);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, o.y) || 1]).nice().range([h - m.bottom, m.top]);
+    const every = Math.ceil(rows.length / Math.max(2, Math.floor((w - m.left) / 46)));
+    svg.append('g').attr('transform', `translate(0,${h - m.bottom})`)
+      .call(d3.axisBottom(x).tickValues(x.domain().filter((_, i) => i % every === 0)).tickFormat(o.xFmt || ((d) => d)).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.left},0)`)
+      .call(d3.axisLeft(y).ticks(4).tickFormat(ptFmt.n0).tickSize(-(w - m.left - m.right)))
+      .call((g) => g.select('.domain').remove());
+    const tip = d3.select(el).append('div').attr('class', 'pt-tip').attr('hidden', '');
+    const show = (ev, d) => {
+      const [px, py] = d3.pointer(ev, el);
+      tip.attr('hidden', null).text(o.tip(d));
+      const tw = tip.node().offsetWidth;
+      tip.style('left', Math.min(Math.max(0, px - tw / 2), el.clientWidth - tw) + 'px').style('top', Math.max(0, py - 40) + 'px');
+    };
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => x(o.x(d))).attr('width', x.bandwidth())
+      .attr('y', (d) => y(o.y(d) || 0)).attr('height', (d) => y(0) - y(o.y(d) || 0)).attr('rx', 2)
+      .style('fill', (d) => (o.destaque && !o.destaque(d) ? 'var(--cds-chart-muted)' : dash.colors[0]))
+      .style('opacity', (d) => (o.fraco && o.fraco(d) ? 0.45 : 1))
+      .style('cursor', o.click ? 'pointer' : null)
+      .on('pointerenter pointermove', show).on('pointerleave', () => tip.attr('hidden', ''))
+      .on('click', (ev, d) => o.click && o.click(d));
+    if (o.labels) {
+      svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab').attr('text-anchor', 'middle')
+        .attr('x', (d) => x(o.x(d)) + x.bandwidth() / 2).attr('y', (d) => y(o.y(d) || 0) - 4).text((d) => o.labelFmt(o.y(d) || 0));
+    }
+  };
+
+  window.ptFalha = (el, st) => { el.replaceChildren(); el.textContent = st.status === 'error' ? 'Não carregou.' : '—'; };
+</script>
+
+<script>
+  // Abas: só troca o que aparece. A aba aberta fica no link (#semanal ou #mensal).
+  const root = document.querySelector('#dash-root');
+  if (root) root.style.setProperty('--pt-c0', dash.colors[0]);
+  const abrir = (nome) => {
+    document.querySelectorAll('.pt-view').forEach((v) => { v.hidden = v.id !== nome; });
+    document.querySelectorAll('.pt-tab').forEach((b) => {
+      const on = b.dataset.tab === nome;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  };
+  document.querySelectorAll('.pt-tab').forEach((b) => b.addEventListener('click', () => { abrir(b.dataset.tab); dash.setLink(b.dataset.tab); }));
+  if (location.hash === '#mensal') abrir('mensal');
+  window.addEventListener('beforeprint', () => document.querySelectorAll('.pt-view').forEach((v) => { v.hidden = false; }));
+  window.addEventListener('afterprint', () => abrir(document.querySelector('.pt-tab.on')?.dataset.tab || 'semanal'));
+</script>
+
+<script>
+  // Desenhos.
+  const linha0 = (src) => { const r = dash.data(src); return r.status === 'ok' && r.data.length ? r.data[0] : null; };
+
+  dash.draw('v', (el) => {
+    const row = linha0(el.dataset.src);
+    const val = row ? row[el.dataset.field] : null;
+    el.textContent = val == null ? '—' : el.dataset.fmt === '0' ? ptFmt.n0(val) : ptFmt.n1(val);
+  });
+
+  dash.draw('chip', (el) => {
+    const row = linha0(el.dataset.src);
+    const v = row ? row[el.dataset.field] : null;
+    if (v == null) { el.textContent = '—'; el.className = 'pt-chip'; return; }
+    el.textContent = (v > 0 ? '+' : v < 0 ? '−' : '') + ptFmt.n0(Math.abs(v)) + '%';
+    const bom = el.dataset.melhor === 'maior' ? v >= 0 : v <= 0;
+    el.className = 'pt-chip ' + (v === 0 ? '' : bom ? 'bom' : 'ruim');
+  });
+
+  dash.draw('semRotulo', (el) => {
+    const row = linha0('semanaSel');
+    if (!row) { el.textContent = '—'; return; }
+    const fim = new Date(Date.parse(row.semana + 'T00:00:00Z') + 6 * 864e5).toISOString().slice(0, 10);
+    el.textContent = `${ptFmt.dia(row.semana)} a ${ptFmt.dia(fim)}${row.parcial ? ' (em andamento)' : ''}`;
+  });
+
+  dash.draw('mesRotulo', (el) => {
+    const row = linha0('mesSel');
+    el.textContent = row ? ptFmt.mes(row.mes) + (row.parcial ? ' (em andamento)' : '') : '—';
+  });
+
+  dash.draw('selSemana', (sel) => {
+    const r = dash.data('semanas');
+    const ws = r.status === 'ok' ? [...r.data].sort((a, b) => (a.semana < b.semana ? 1 : -1)) : [];
+    const atual = linha0('semanaSel');
+    sel.replaceChildren(...ws.map((s) => new Option(`Semana de ${ptFmt.dia(s.semana)}/${s.semana.slice(0, 4)}${s.parcial ? ' (em andamento)' : ''}`, s.semana)));
+    if (atual) sel.value = atual.semana;
+    sel.onchange = () => dash.setParams({ semana: sel.value });
+  });
+
+  dash.draw('selMes', (sel) => {
+    const r = dash.data('meses');
+    const ms = r.status === 'ok' ? [...r.data].sort((a, b) => (a.mes < b.mes ? 1 : -1)) : [];
+    const atual = linha0('mesSel');
+    sel.replaceChildren(...ms.map((m) => new Option(ptFmt.mes(m.mes) + (m.parcial ? ' (em andamento)' : ''), m.mes)));
+    if (atual) sel.value = atual.mes;
+    sel.onchange = () => dash.setParams({ mes: sel.value });
+  });
+
+  dash.draw('semGrafico', (el) => {
+    const r = dash.data('semanas'), sel = linha0('semanaSel');
+    if (r.status !== 'ok' || !sel) return ptFalha(el, r);
+    const campo = el.dataset.campo;
+    const ord = [...r.data].sort((a, b) => (a.semana < b.semana ? -1 : 1));
+    const i = ord.findIndex((s) => s.semana === sel.semana);
+    const rows = ord.slice(Math.max(0, i - 11), i + 1).filter((s) => s[campo] != null);
+    ptBars(el, rows, {
+      aria: `Barras de ${campo === 'peso' ? 'Peso' : 'entregas'} por semana nas 12 semanas até a escolhida.`,
+      x: (d) => d.semana, y: (d) => d[campo], xFmt: ptFmt.dia,
+      destaque: (d) => d.semana === sel.semana, fraco: (d) => d.parcial,
+      click: (d) => dash.setParams({ semana: d.semana }),
+      tip: (d) => `Semana de ${ptFmt.dia(d.semana)}: ${campo === 'peso' ? 'Peso ' + ptFmt.n1(d.peso) : ptFmt.n0(d.entregas) + ' entregas'}${d.parcial ? ' (em andamento)' : ''}`,
+    });
+  });
+
+  dash.draw('mesGrafico', (el) => {
+    const r = dash.data('meses'), sel = linha0('mesSel');
+    if (r.status !== 'ok' || !sel) return ptFalha(el, r);
+    ptBars(el, r.data, {
+      aria: 'Barras de entregas em produção por mês, com o mês escolhido destacado.', labels: true, labelFmt: ptFmt.n0,
+      x: (d) => d.mes, y: (d) => d.entregas, xFmt: ptFmt.mesCurto,
+      destaque: (d) => d.mes === sel.mes, fraco: (d) => d.parcial,
+      click: (d) => dash.setParams({ mes: d.mes }),
+      tip: (d) => `${ptFmt.mes(d.mes)}: ${ptFmt.n0(d.entregas)} entregas, Peso ${ptFmt.n1(d.peso)}${d.parcial ? ' (em andamento)' : ''}`,
+    });
+  });
+
+  dash.draw('barCards', (el) => {
+    const r = dash.data('mesCards');
+    if (r.status !== 'ok') return ptFalha(el, r);
+    ptBars(el, r.data, {
+      aria: 'Barras com quantos cards entregues no mês têm cada Peso: 1, 2, 3, 5 e 8.', labels: true, labelFmt: ptFmt.n0,
+      x: (d) => d.peso, y: (d) => d.cards, xFmt: (p) => 'Peso ' + p,
+      tip: (d) => `${ptFmt.n0(d.cards)} cards com Peso ${d.peso}`,
+    });
+  });
+
+  dash.draw('tabPessoas', (tb) => {
+    const r = dash.data(tb.dataset.src);
+    tb.replaceChildren();
+    if (r.status !== 'ok' || !r.data.length) {
+      const td = tb.insertRow().insertCell(); td.colSpan = 4;
+      td.textContent = r.status === 'error' ? 'Não carregou.' : r.status === 'ok' ? 'Ninguém entregou neste período.' : '—';
+      return;
+    }
+    const temPorSemana = 'pesoPorSemana' in r.data[0];
+    const partes = linha0(tb.dataset.src === 'mesPessoas' ? 'mesPartes' : 'semanaPartes');
+    for (const p of r.data) {
+      const tr = tb.insertRow();
+      if (partes && partes.login === p.login) tr.className = 'sel';
+      tr.onclick = () => dash.setParams({ pessoa: p.login });
+      tr.insertCell().textContent = p.login;
+      tr.insertCell().textContent = ptFmt.n0(p.entregas);
+      tr.insertCell().textContent = ptFmt.n1(p.peso);
+      if (temPorSemana) tr.insertCell().textContent = ptFmt.n1(p.pesoPorSemana);
+    }
+  });
+
+  dash.draw('selPessoa', (sel) => {
+    const r = dash.data(sel.dataset.src);
+    const partes = linha0(sel.dataset.src === 'mesPessoas' ? 'mesPartes' : 'semanaPartes');
+    const ps = r.status === 'ok' ? r.data.filter((p) => p.peso !== 0) : [];
+    sel.replaceChildren(...ps.map((p) => new Option(`${p.login} (Peso ${ptFmt.n1(p.peso)})`, p.login)));
+    if (partes) sel.value = partes.login;
+    sel.onchange = () => dash.setParams({ pessoa: sel.value });
+  });
+
+  const linkOuTexto = (td, url, texto) => {
+    if (url && /^https:\/\//.test(url)) {
+      const a = document.createElement('a');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = texto;
+      td.append(a);
+    } else td.append(document.createTextNode(texto));
+  };
+
+  dash.draw('tabPartes', (tb) => {
+    const r = dash.data(tb.dataset.src);
+    tb.replaceChildren();
+    if (r.status !== 'ok' || !r.data.length) {
+      const td = tb.insertRow().insertCell(); td.colSpan = 5;
+      td.textContent = r.status === 'error' ? 'Não carregou.' : r.status === 'ok' ? 'Nenhuma PR com Peso neste período.' : '—';
+      return;
+    }
+    for (const x of r.data) {
+      const tr = tb.insertRow();
+      tr.dataset.key = x.chave;
+      if (x.tipo === 'desconto') tr.className = 'desconto';
+      const c1 = tr.insertCell(); c1.className = 'titulo';
+      linkOuTexto(c1, x.cardUrl, x.card || '—');
+      if (x.cardTitulo) { const s = document.createElement('small'); s.textContent = x.cardTitulo; c1.append(s); }
+      const c2 = tr.insertCell(); c2.className = 'titulo';
+      linkOuTexto(c2, x.prUrl, x.pr);
+      if (x.prTitulo) { const s = document.createElement('small'); s.textContent = x.prTitulo; c2.append(s); }
+      tr.insertCell().textContent = x.pesoCard == null ? '—' : ptFmt.n0(x.pesoCard);
+      tr.insertCell().textContent = ptFmt.n1(x.parte);
+      tr.insertCell().textContent = x.tipo === 'desconto' ? 'desconto por bug' : x.base || '—';
+    }
+  });
+
+  dash.draw('tabSemanasMes', (tb) => {
+    const r = dash.data('mesSemanas');
+    tb.replaceChildren();
+    if (r.status !== 'ok') { const td = tb.insertRow().insertCell(); td.colSpan = 8; td.textContent = r.status === 'error' ? 'Não carregou.' : '—'; return; }
+    const f1 = (v) => (v == null ? '—' : ptFmt.n1(v)), f0 = (v) => (v == null ? '—' : ptFmt.n0(v));
+    for (const s of r.data) {
+      const tr = tb.insertRow();
+      tr.dataset.key = s.semana;
+      if (s.parcial) tr.className = 'aberta';
+      tr.insertCell().textContent = ptFmt.dia(s.semana) + (s.parcial ? ' (aberta)' : '');
+      tr.insertCell().textContent = f0(s.entregas);
+      tr.insertCell().textContent = f1(s.peso);
+      tr.insertCell().textContent = f1(s.prazo);
+      tr.insertCell().textContent = f0(s.hotfix);
+      tr.insertCell().textContent = f0(s.releases);
+      tr.insertCell().textContent = f0(s.bugs);
+      tr.insertCell().textContent = s.ia == null ? '—' : ptFmt.n1(s.ia) + '%';
+    }
+  });
+</script>

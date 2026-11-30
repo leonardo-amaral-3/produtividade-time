@@ -1,0 +1,117 @@
+{
+  "versao": 1,
+  "ignorar": [
+    "(^|/)(__tests__|tests?|e2e|docs?|planning|\\.changeset|\\.spec|fixtures)/",
+    "\\.test\\.",
+    "\\.spec\\.",
+    "\\.md$",
+    "(^|/)(package\\.json|yarn\\.lock|package-lock\\.json|CHANGELOG|README)",
+    "\\.gitignore$",
+    "\\.prettier",
+    "\\.editorconfig",
+    "\\.env"
+  ],
+  "prs": {
+    "bases": [
+      "dev",
+      "main",
+      "master"
+    ],
+    "ignorarHead": [
+      "^dev$",
+      "^release",
+      "^changeset-release"
+    ],
+    "ignorarBots": true
+  },
+  "bug": {
+    "campo": "Tipo",
+    "opcao": "Bug"
+  },
+  "repoDosCards": {
+    "faturamento-core": "modulo-faturamento",
+    "processos-core": "modulo-processos",
+    "modulo-paciente": "modulo-processos",
+    "shd-rpa": "modulo-processos"
+  },
+  "camadas": [
+    {
+      "nome": "lib:{repo}",
+      "repos": [
+        "processos-criticas",
+        "faturamento-criticas",
+        "processos-core",
+        "faturamento-core",
+        "permissions",
+        "frontend-system"
+      ]
+    },
+    {
+      "nome": "rpa:{repo}",
+      "repos": [
+        "apac-rpa",
+        "shd-rpa",
+        "extractor"
+      ]
+    },
+    {
+      "nome": "banco",
+      "caminho": "(^|/)prisma/|\\.zmodel$"
+    },
+    {
+      "nome": "tela",
+      "caminho": "^(web|vitrine)/"
+    },
+    {
+      "nome": "api",
+      "caminho": "^(api|contracts)/"
+    },
+    {
+      "nome": "processamento",
+      "caminho": "^(infra|scripts|\\.github)/"
+    }
+  ],
+  "regraDeNegocio": [
+    {
+      "repos": [
+        "processos-criticas",
+        "faturamento-criticas",
+        "extractor"
+      ],
+      "exceto": "(^|/)(\\.github|eslint-rules|utils)/"
+    },
+    {
+      "caminho": "critica|consisten|regra|sigtap|glosa",
+      "exceto": "^web/"
+    }
+  ],
+  "migracao": [
+    {
+      "caminho": "prisma/migrations/|backfill|migrar|migracao"
+    }
+  ],
+  "leituraDeDado": [
+    {
+      "caminho": "\\.zmodel$|schema\\.prisma$"
+    },
+    {
+      "caminho": "^(api|infra)/.*(quer(y|ies)|reposit|consulta|sql|indice)"
+    }
+  ],
+  "risco": [
+    {
+      "repos": [
+        "processos-criticas",
+        "faturamento-criticas",
+        "processos-core",
+        "faturamento-core",
+        "apac-rpa",
+        "shd-rpa",
+        "extractor"
+      ]
+    },
+    {
+      "caminho": "^(api|infra)/.*(processing|retornoSecretaria|fileParser|datasus|faturamento|competencia|remessa|lote|finaliz|export|arquivo|critica|consisten|regra|glosa|sigtap|conta)"
+    }
+  ]
+}
